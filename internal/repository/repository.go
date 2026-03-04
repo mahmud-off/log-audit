@@ -4,17 +4,19 @@ import (
 	"context"
 
 	audit "github.com/mahmud-off/log-audit/pkg/domain"
+	"go.mongodb.org/mongo-driver/v2/mongo"
 )
 
 type AuditRepository struct {
-	//mongo
+	mdb *mongo.Database
 }
 
-func NewAuditRepository() *AuditRepository {
-	return &AuditRepository{}
+func NewAuditRepository(mdb *mongo.Database) *AuditRepository {
+	return &AuditRepository{mdb: mdb}
 }
 
-func (r *AuditRepository) Insert(ctx context.Context, req *audit.LogRequest) error {
-	//mongo
-	return nil
+func (r *AuditRepository) Insert(ctx context.Context, req *audit.LogItem) error {
+	_, err := r.mdb.Collection("logs").InsertOne(ctx, req)
+
+	return err
 }

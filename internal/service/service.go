@@ -7,7 +7,7 @@ import (
 )
 
 type AuditRepository interface {
-	Insert(ctx context.Context, req *audit.LogRequest) error
+	Insert(ctx context.Context, req *audit.LogItem) error
 }
 
 type AuditService struct {
@@ -21,5 +21,12 @@ func NewAuditService(repo AuditRepository) *AuditService {
 }
 
 func (s *AuditService) Insert(ctx context.Context, req *audit.LogRequest) error {
-	return s.repo.Insert(ctx, req)
+	itm := &audit.LogItem{
+		Entity:    req.Entitiy.String(),
+		Action:    req.Action.String(),
+		EntityId:  req.EntitiyId,
+		TimeStamp: req.Timestamp.AsTime(),
+	}
+
+	return s.repo.Insert(ctx, itm)
 }
